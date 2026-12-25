@@ -3,56 +3,64 @@ Cond="true"
 ---
 <?php
 /*
- * Custodia – Dashboard-Kachel (letzter Lauf, Abschalten steuern)
+ * Custodia – Dashboard-Kachel (Abschalten steuern, letzter Lauf)
+ * Aufbau wie die bisherige Kachel „Abschalten nach Backup“
  * Entwickler: Lutor (github.com/Lutor-pl)
  * © 2026 Lutor
  */
 require_once '/usr/local/emhttp/plugins/custodia/include/lib.php';
 $cuC = cu_cfg(); $cuS = cu_state();
 $cuOpts = '';
-foreach ([1, 2, 5, 10, 15, 30, 60, 120] as $w) $cuOpts .= "<option value='$w'" . ($w == $cuC['idle_min'] ? ' selected' : '') . ">$w Min.</option>";
-$cuLines = '';
-foreach (($cuS['last_run']['lines'] ?? []) as [$ok, $t]) $cuLines .= '<div><span style="color:' . ($ok ? '#3fb67f' : '#e5484d') . '">' . ($ok ? '✓' : '✕') . '</span> ' . htmlspecialchars($t) . '</div>';
-$cuWhen = !empty($cuS['last_run']['time']) ? date('d.m.Y H:i', strtotime($cuS['last_run']['time'])) : 'noch nie';
-$cuMode = ($cuC['mode'] === 'start' ? 'Beim Start abarbeiten' : 'Feste Zeiten') . ' · Abschalten ' . ($cuC['shutdown'] ? 'an' : 'aus');
+$cuList = [1, 5, 10, 15, 30, 60, 120];
+if (!in_array((int)$cuC['idle_min'], $cuList)) { $cuList[] = (int)$cuC['idle_min']; sort($cuList); }
+foreach ($cuList as $w) $cuOpts .= "<option value='$w'" . ($w == $cuC['idle_min'] ? ' selected' : '') . ">$w Min.</option>";
+$cuLast = 'Letzter Lauf: noch nie';
+if (!empty($cuS['last_run']['time'])) {
+  $cuErr = count(array_filter($cuS['last_run']['lines'] ?? [], fn($l) => !$l[0]));
+  $cuLast = 'Letzter Lauf: ' . date('d.m.Y H:i', strtotime($cuS['last_run']['time'])) . ' – ' . ($cuErr ? "$cuErr Fehler" : 'alles OK');
+}
 $cuShow = $cuC['shutdown'] ? '' : 'display:none';
-$cuInit = json_encode(['always' => (bool)$cuC['stay_always'], 'once' => cu_stay_once(), 'shutdown' => (bool)$cuC['shutdown']]);
+$cuOff  = $cuC['shutdown'] ? 'display:none' : '';
+$cuInit = json_encode(['always' => (bool)$cuC['stay_always'], 'once' => cu_stay_once()]);
 $mytiles['custodia']['column1'] = <<<EOT
-<tbody id="custodia-tile" title="Custodia">
+<tbody id="custodia-kachel" title="Custodia">
 <tr><td>
-  <span class="tile-header"><span class="tile-header-left">
-    <i class="fa fa-shield f32"></i>
-    <div class="section"><h3 class="tile-header-main">Custodia</h3><span>$cuMode</span></div>
-  </span><span class="tile-header-right"><a href="/Utilities/Custodia" title="Einstellungen"><i class="fa fa-fw fa-cog control"></i></a></span></span>
-</td></tr>
-<tr><td style="padding:6px 0 4px 0">
-  <div style="opacity:.7;margin-bottom:4px">Letzter Lauf: $cuWhen</div>
-  $cuLines
+  <span class="tile-header">
+    <span class="tile-header-left">
+      <i class="fa fa-shield f32"></i>
+      <div class="section"><h3 class="tile-header-main">Custodia</h3>
+      <span id="custodia-status"></span><span style="$cuOff">Abschalten ist aus</span></div>
+    </span>
+    <span class="tile-header-right"><a href="/Utilities/Custodia" title="Einstellungen"><i class="fa fa-fw fa-cog control"></i></a></span>
+  </span>
 </td></tr>
 <tr style="$cuShow"><td style="padding:8px 0 12px 0">
-  <div id="custodia-status" style="margin-bottom:8px"></div>
-  <input type="button" id="custodia-once" onclick="custodiaDo(this.dataset.do)">
-  <input type="button" id="custodia-always" onclick="custodiaDo(this.dataset.do)">
-  <div style="margin-top:8px" id="custodia-min">Ausschalten nach
-  <select style="width:auto;min-width:0;max-width:110px;display:inline-block" onchange="custodiaDo('minutes',this.value)">$cuOpts</select> Ruhe</div>
+  <input type="button" id="custodia-knopf" onclick="custodiaSenden(this.dataset.aktion)">
+  <input type="button" id="custodia-immer" onclick="custodiaSenden(this.dataset.aktion)">
+  <div style="margin-top:8px" id="custodia-zeile">Ausschalten nach
+  <select id="custodia-minuten" style="width:auto;min-width:0;max-width:110px;display:inline-block" onchange="custodiaSenden('minutes',this.value)">$cuOpts</select>
+  Ruhe</div>
+  <div style="opacity:.7;margin-top:6px">Ruhe = keine Aktivität in Weboberfläche, App, SSH, Freigaben oder Kopiervorgängen.</div>
 </td></tr>
+<tr><td style="padding:0 0 10px 0;opacity:.7">$cuLast</td></tr>
 </tbody>
 EOT;
 ?>
 <script>
-function custodiaShow(s){
-  var st=document.getElementById('custodia-status'), o=document.getElementById('custodia-once'), a=document.getElementById('custodia-always');
-  if(!st) return;
-  if(s.always){ st.textContent='Bleibt nach den Aufgaben IMMER AN'; st.className='red-text'; }
-  else if(s.once){ st.textContent='Bleibt diesmal AN (nächster Start wieder automatisch)'; st.className='orange-text'; }
-  else { st.textContent='Schaltet sich nach den Aufgaben AUS'; st.className='green-text'; }
-  o.style.display=s.always?'none':''; o.value=s.once?'Doch abschalten':'Diesmal anlassen'; o.dataset.do=s.once?'off':'once';
-  a.value=s.always?'Wieder automatisch abschalten':'Immer anlassen'; a.dataset.do=s.always?'auto':'always';
-  document.getElementById('custodia-min').style.opacity=s.always?'.4':'1';
+function custodiaZeigen(r){
+  var s=document.getElementById('custodia-status'), k=document.getElementById('custodia-knopf'), i=document.getElementById('custodia-immer');
+  if(!s||!k||!i) return;
+  if(k.closest('tr').style.display==='none'){ s.textContent=''; return; }
+  if(r.always){ s.textContent='Bleibt nach dem Backup IMMER AN'; s.className='red-text'; }
+  else if(r.once){ s.textContent='Bleibt diesmal AN (nächster Start wieder automatisch)'; s.className='orange-text'; }
+  else { s.textContent='Schaltet sich nach dem Backup AUS'; s.className='green-text'; }
+  k.style.display=r.always?'none':''; k.value=r.once?'Doch abschalten':'Diesmal anlassen'; k.dataset.aktion=r.once?'off':'once';
+  i.value=r.always?'Wieder automatisch abschalten':'Immer anlassen'; i.dataset.aktion=r.always?'auto':'always';
+  document.getElementById('custodia-zeile').style.opacity=r.always?'.4':'1';
 }
-function custodiaDo(d,v){
-  var b=new URLSearchParams({action:'dash',do:d,v:v||'',csrf_token:(typeof csrf_token!=='undefined'&&csrf_token)||''});
-  fetch('/plugins/custodia/include/api.php',{method:'POST',body:b,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){custodiaShow({always:r.stay_always,once:r.stay_once});});
+function custodiaSenden(aktion,wert){
+  var b=new URLSearchParams({action:'dash',do:aktion,v:wert||'',csrf_token:(typeof csrf_token!=='undefined'&&csrf_token)||''});
+  fetch('/plugins/custodia/include/api.php',{method:'POST',body:b,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){custodiaZeigen({always:r.stay_always,once:r.stay_once});});
 }
-(function(){ var go=function(){custodiaShow(<?=$cuInit?>);}; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();
+(function(){ var go=function(){custodiaZeigen(<?=$cuInit?>);}; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();
 </script>

@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "custodia">
 <!ENTITY author    "Lutor">
-<!ENTITY version   "2026.12.25d">
-<!ENTITY md5       "f228e01ff3a6042c61111c9ab570bd19">
+<!ENTITY version   "2026.12.25e">
+<!ENTITY md5       "60fed1a886722be78c2c28523d7d5624">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/Lutor-pl/Custodia/main">
 <!ENTITY pluginURL "&gitURL;/custodia.plg">
 <!ENTITY plgPATH   "/boot/config/plugins/&name;">
@@ -11,6 +11,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" min="6.12.0" icon="shield" launch="Utilities/Custodia" support="https://github.com/Lutor-pl/Custodia/issues">
 
 <CHANGES>
+### 2026.12.25e
+- Dashboard-Kachel im bekannten Aufbau: Status, „Diesmal anlassen“, „Immer anlassen“, Ruhezeit, letzter Lauf / dashboard tile redesigned
+
 ### 2026.12.25d
 - Klick in der Plugin-Liste öffnet die Einstellungen / clicking the plugin opens its settings
 
