@@ -188,7 +188,8 @@ switch ($a) {
 
   case 'guard-test':
     exec('/usr/bin/php ' . CU_PLUGIN . '/scripts/custodia.php guard-test 2>&1', $o);
-    out(['ok' => true, 'msg' => $o ? implode(' · ', $o) : 'Keine SATA-Platten gefunden']);
+    $last = @file_get_contents(CU_CFG_DIR . '/letzter-schutz.log');
+    out(['ok' => true, 'msg' => ($o ? implode(' · ', $o) : 'Keine SATA-Platten gefunden') . ($last ? ' — Letztes Herunterfahren: ' . str_replace("\n", ' · ', trim($last)) : '')]);
 
   case 'log':
     $log = @file(CU_LOG) ?: [];

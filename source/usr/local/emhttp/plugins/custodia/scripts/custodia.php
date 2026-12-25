@@ -241,20 +241,29 @@ function cu_disks_by_controller(bool $onlyStandby): array {
 
 function cu_guard(array $c): void {
   if (empty($c['guard']['enabled'])) return;
+  /* kurzes Protokoll auf dem Stick – überlebt das Herunterfahren, damit man es nach dem Start nachlesen kann */
+  $rep = []; $say = function (string $m) use (&$rep) { $rep[] = date('Y-m-d H:i:s') . " $m"; exec('logger -t custodia ' . escapeshellarg($m)); };
+  $n = 0;
   foreach (glob('/sys/devices/system/cpu/cpu*/cpuidle/state*') as $s) {
-    $n = trim(@file_get_contents("$s/name"));
-    if (!in_array($n, ['POLL', 'C1', 'C1E'])) @file_put_contents("$s/disable", '1');
+    $nm = trim(@file_get_contents("$s/name"));
+    if (!in_array($nm, ['POLL', 'C1', 'C1E'])) { @file_put_contents("$s/disable", '1'); $n++; }
   }
-  exec('logger -t custodia "Herunterfahren-Schutz: tiefe C-States aus"');
-  /* Platten pro Controller wecken */
+  $say("Herunterfahren-Schutz: tiefe C-States aus ($n Einträge gesperrt)");
   $byCtl = cu_disks_by_controller(true);
+  if (!$byCtl) $say('alle Platten waren schon wach – nichts zu wecken');
   $pause = max(0, intval($c['guard']['pause']));
   foreach ($byCtl as $ctl => $devs) {
     foreach ($devs as $d) exec('timeout 30 dd if=' . escapeshellarg($d) . ' of=/dev/null bs=4k count=1 iflag=direct >/dev/null 2>&1 &');
-    exec('logger -t custodia ' . escapeshellarg("wecke Controller $ctl: " . implode(' ', $devs)));
+    $say("wecke Controller $ctl: " . implode(' ', $devs));
     sleep($pause);
   }
   sleep(5);
+  if ($byCtl) {
+    $still = array_merge(...array_values(cu_disks_by_controller(true)));
+    $say($still ? 'noch im Schlaf: ' . implode(' ', $still) : 'alle Platten sind wach');
+  }
+  $say('Schutz fertig, Unraid fährt weiter herunter');
+  @file_put_contents(CU_CFG_DIR . '/letzter-schutz.log', implode("\n", $rep) . "\n");
 }
 
 /* ---------- Wiederherstellen ---------- */
