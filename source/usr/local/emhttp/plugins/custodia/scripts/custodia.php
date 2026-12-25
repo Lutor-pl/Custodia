@@ -93,35 +93,34 @@ function cu_run_job_inner(array $c, array $j, bool $dry = false): array {
 }
 
 /* ---------- Selbstsicherung ---------- */
+/* Das Archiv wird direkt an jedes Ziel gestreamt – ohne Zwischenablage im Arbeitsspeicher */
 function cu_run_self(array $c): array {
-  $host = gethostname(); $date = date('Y-m-d_Hi');
-  $file = CU_RUN . "/$host-boot_$date.tar.gz";
-  cu_log('Selbstsicherung: packe den Boot-Bereich');
-  exec('tar -czf ' . escapeshellarg($file) . ' -C /boot . 2>&1', $o, $rc);
-  if ($rc !== 0) { cu_log('Selbstsicherung: Archiv fehlgeschlagen', 'error'); cu_set_job_state('self', false, 'Archiv fehlgeschlagen'); return [false, 'Selbstsicherung: Archiv fehlgeschlagen']; }
-  $okAll = true; $done = 0;
+  $host = gethostname(); $name = "$host-boot_" . date('Y-m-d_Hi') . '.tar.gz';
+  cu_log('Selbstsicherung: packe den Boot-Bereich und schicke ihn direkt an die Ziele');
+  $okAll = true; $done = 0; $size = 0;
   foreach ($c['self']['targets'] as $t) {
     $conn = cu_conn($c, $t['conn'] ?? 'local'); $dir = rtrim($t['path'] ?? '', '/'); $keep = max(1, intval($t['keep'] ?? 3));
     if ($dir === '') continue;
-    $name = basename($file); $pat = escapeshellarg($dir) . '/' . escapeshellarg($host) . '-boot_*.tar.gz';
+    $f = "$dir/$name"; $pat = escapeshellarg($dir) . '/' . escapeshellarg($host) . '-boot_*.tar.gz';
     if ($conn) {
-      $cmd = 'ssh ' . cu_ssh_opts($conn) . ' ' . escapeshellarg(cu_target($conn)) . ' '
-        . escapeshellarg('mkdir -p ' . escapeshellarg($dir) . ' && cat > ' . escapeshellarg("$dir/$name.tmp") . ' && mv ' . escapeshellarg("$dir/$name.tmp") . ' ' . escapeshellarg("$dir/$name"))
-        . ' < ' . escapeshellarg($file);
-      exec($cmd . ' 2>&1', $o2, $rc2);
-      if ($rc2 === 0) cu_exec_on($conn, "ls -1t $pat | tail -n +" . ($keep + 1) . ' | xargs -r rm -f');
+      $remote = 'mkdir -p ' . escapeshellarg($dir) . ' && cat > ' . escapeshellarg("$f.tmp") . ' && mv ' . escapeshellarg("$f.tmp") . ' ' . escapeshellarg($f) . ' && stat -c %s ' . escapeshellarg($f);
+      $cmd = 'set -o pipefail; tar -czf - -C /boot . | ssh ' . cu_ssh_opts($conn) . ' ' . escapeshellarg(cu_target($conn)) . ' ' . escapeshellarg($remote);
+      exec('bash -c ' . escapeshellarg($cmd) . ' 2>&1', $o2, $rc2);
+      if ($rc2 === 0) { $size = (int)end($o2); cu_exec_on($conn, "ls -1t $pat | tail -n +" . ($keep + 1) . ' | xargs -r rm -f'); }
+      else cu_exec_on($conn, 'rm -f ' . escapeshellarg("$f.tmp"));
     } else {
       @mkdir($dir, 0777, true);
-      $rc2 = copy($file, "$dir/$name") ? 0 : 1;
-      if ($rc2 === 0) exec("ls -1t $pat | tail -n +" . ($keep + 1) . ' | xargs -r rm -f');
+      exec('tar -czf ' . escapeshellarg("$f.tmp") . ' -C /boot . 2>&1', $o2, $rc2);
+      if ($rc2 === 0 && rename("$f.tmp", $f)) { $size = filesize($f); exec("ls -1t $pat | tail -n +" . ($keep + 1) . ' | xargs -r rm -f'); }
+      else { $rc2 = 1; @unlink("$f.tmp"); }
     }
+    $o2 = [];
     $where = ($conn ? $conn['name'] . ':' : '') . $dir;
     cu_log("  → $where: " . ($rc2 === 0 ? 'gespeichert' : 'FEHLER'), $rc2 === 0 ? 'ok' : 'error');
     $rc2 === 0 ? $done++ : $okAll = false;
   }
-  $size = number_format(filesize($file) / 1048576, 1, ',', '') . ' MB';
-  @unlink($file);
-  $info = "$done Ziel(e), $size";
+  if (!$done && $okAll) { cu_set_job_state('self', false, 'kein Ziel eingetragen'); return [false, 'Selbstsicherung: kein Ziel eingetragen']; }
+  $info = "$done Ziel(e), " . number_format($size / 1048576, 1, ',', '') . ' MB';
   cu_set_job_state('self', $okAll, $info);
   return [$okAll, "Selbstsicherung: $info"];
 }
@@ -225,6 +224,21 @@ function cu_shutdown(array $c): void {
 }
 
 /* ---------- Herunterfahren-Schutz ---------- */
+/* Platten nach Controller gruppieren (letzte PCI-Adresse im Gerätepfad = der Controller) */
+function cu_disks_by_controller(bool $onlyStandby): array {
+  $byCtl = [];
+  foreach (glob('/sys/block/sd*') as $b) {
+    $dev = '/dev/' . basename($b);
+    if ($onlyStandby) { exec('hdparm -C ' . escapeshellarg($dev) . ' 2>/dev/null', $o); $sb = (bool)preg_grep('/standby/', $o); $o = []; if (!$sb) continue; }
+    preg_match_all('#/([0-9a-f]{4}:[0-9a-f]{2}:[0-9a-f]{2}\.[0-9a-f])(?=/)#', (string)realpath($b), $m);
+    $ctl = $m[1] ? end($m[1]) : 'unbekannt';
+    if (str_contains((string)realpath($b), '/usb')) continue;   // USB-Geräte auslassen
+    $byCtl[$ctl][] = $dev;
+  }
+  ksort($byCtl);
+  return $byCtl;
+}
+
 function cu_guard(array $c): void {
   if (empty($c['guard']['enabled'])) return;
   foreach (glob('/sys/devices/system/cpu/cpu*/cpuidle/state*') as $s) {
@@ -233,14 +247,7 @@ function cu_guard(array $c): void {
   }
   exec('logger -t custodia "Herunterfahren-Schutz: tiefe C-States aus"');
   /* Platten pro Controller wecken */
-  $byCtl = [];
-  foreach (glob('/sys/block/sd*') as $b) {
-    $dev = '/dev/' . basename($b);
-    exec('hdparm -C ' . escapeshellarg($dev) . ' 2>/dev/null', $o); $sb = (bool)preg_grep('/standby/', $o); $o = [];
-    if (!$sb) continue;
-    preg_match('#/(\d{4}:[0-9a-f]{2}:[0-9a-f]{2}\.\d)/#', realpath($b), $m);
-    $byCtl[$m[1] ?? 'x'][] = $dev;
-  }
+  $byCtl = cu_disks_by_controller(true);
   $pause = max(0, intval($c['guard']['pause']));
   foreach ($byCtl as $ctl => $devs) {
     foreach ($devs as $d) exec('timeout 30 dd if=' . escapeshellarg($d) . ' of=/dev/null bs=4k count=1 iflag=direct >/dev/null 2>&1 &');
@@ -340,6 +347,9 @@ switch ($cmd) {
 
   case 'shutdown-check': cu_shutdown($c); break;
   case 'guard': cu_guard($c); break;
+  case 'guard-test':
+    foreach (cu_disks_by_controller(false) as $ctl => $d) echo "Controller $ctl: " . implode(' ', $d) . "\n";
+    break;
 
   case 'wake':
     $x = cu_find($c['conns'], $args[0] ?? '');

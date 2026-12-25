@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "custodia">
 <!ENTITY author    "Lutor">
-<!ENTITY version   "2026.12.25e">
-<!ENTITY md5       "60fed1a886722be78c2c28523d7d5624">
+<!ENTITY version   "2026.12.25f">
+<!ENTITY md5       "c277333dac0f08bd9be2f953322240cc">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/Lutor-pl/Custodia/main">
 <!ENTITY pluginURL "&gitURL;/custodia.plg">
 <!ENTITY plgPATH   "/boot/config/plugins/&name;">
@@ -11,6 +11,10 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" min="6.12.0" icon="shield" launch="Utilities/Custodia" support="https://github.com/Lutor-pl/Custodia/issues">
 
 <CHANGES>
+### 2026.12.25f
+- Selbstsicherung schickt das Archiv direkt an die Ziele, ohne Zwischenablage im Arbeitsspeicher / self-backup streams directly to targets
+- Herunterfahren-Schutz erkennt die Controller genauer, neuer Knopf „Erkannte Controller anzeigen“ / shutdown guard detects controllers more precisely
+
 ### 2026.12.25e
 - Dashboard-Kachel im bekannten Aufbau: Status, „Diesmal anlassen“, „Immer anlassen“, Ruhezeit, letzter Lauf / dashboard tile redesigned
 

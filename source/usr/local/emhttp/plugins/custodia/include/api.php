@@ -186,6 +186,10 @@ switch ($a) {
     $ok = cu_send_wol($x['wol_mac']); cu_log("Wecke {$x['name']} per Wake-on-LAN: " . ($ok ? 'gesendet' : 'FEHLER'));
     out(['ok' => $ok, 'msg' => $ok ? "Aufwach-Paket an {$x['name']} gesendet" : 'Senden fehlgeschlagen']);
 
+  case 'guard-test':
+    exec('/usr/bin/php ' . CU_PLUGIN . '/scripts/custodia.php guard-test 2>&1', $o);
+    out(['ok' => true, 'msg' => $o ? implode(' · ', $o) : 'Keine SATA-Platten gefunden']);
+
   case 'log':
     $log = @file(CU_LOG) ?: [];
     out(['ok' => true, 'log' => implode('', array_slice($log, -300)), 'running' => is_file(CU_RUN . '/running'), 'state' => cu_state()]);

@@ -181,7 +181,7 @@
     schutz() {
       return `<h2>Herunterfahren-Schutz</h2><p class="cu-intro">Für Server, die beim Herunterfahren hängen bleiben.</p>`
         + `<div class="cu-info"><b>Was das macht:</b> Wenn das Array gestoppt wird (auch beim Herunterfahren), schaltet Custodia die tiefen Stromsparzustände der CPU ab und weckt schlafende Festplatten nacheinander, Controller für Controller, statt alle auf einmal. Manche Mainboards frieren sonst beim Herunterfahren ein – vor allem, wenn die Platten im Tiefschlaf sind und nichts per USB angesteckt ist. Wenn dein Server sauber herunterfährt, brauchst du das nicht. Nach einem Neustart gelten die normalen Stromsparzustände wieder.</div>`
-        + row('Schutz aktiv', sw('guard.enabled')) + (C.guard.enabled ? row('Pause zwischen Controllern', num('guard.pause', 'Sekunden')) : '');
+        + row('Schutz aktiv', sw('guard.enabled')) + (C.guard.enabled ? row('Pause zwischen Controllern', num('guard.pause', 'Sekunden')) : '') + row('Erkannte Controller', btn('Anzeigen', 'data-guardtest', 'cu-s'), 'Zeigt, welche Platten an welchem Controller hängen – so werden sie beim Herunterfahren nacheinander geweckt.');
     },
 
     log() {
@@ -314,6 +314,7 @@
       const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([r.json], { type: 'application/json' })); a.download = r.name; document.body.appendChild(a); a.click(); a.remove(); return;
     }
     if ('import' in d) { $id('cu-impfile').click(); return; }
+    if ('guardtest' in d) { const r = await api('guard-test'); toast(r.msg); return; }
     if ('logref' in d) { load(); return; }
     if ('logcopy' in d) { try { await navigator.clipboard.writeText(S.log || ''); toast('Protokoll kopiert'); } catch (err) { toast('Kopieren nicht möglich'); } return; }
   });

@@ -10,7 +10,7 @@ Tag="shield"
  * © 2026 Lutor
  */
 ?>
-<link rel="stylesheet" href="/plugins/custodia/custodia.css?v=2">
+<link rel="stylesheet" href="/plugins/custodia/custodia.css?v=3">
 <div id="cu">
   <div class="cu-top"><span id="cu-status">Lade …</span></div>
   <div class="cu-tabs" role="tablist" id="cu-tabs"></div>
@@ -18,4 +18,4 @@ Tag="shield"
   <div class="cu-save"><button class="cu-b cu-p" id="cu-save">Übernehmen</button><span id="cu-dirty"></span></div>
 </div>
 <div id="cu-toast" hidden></div>
-<script src="/plugins/custodia/custodia.js?v=2"></script>
+<script src="/plugins/custodia/custodia.js?v=3"></script>
