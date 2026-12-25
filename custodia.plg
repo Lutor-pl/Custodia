@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "custodia">
 <!ENTITY author    "Lutor">
-<!ENTITY version   "2026.12.25b">
-<!ENTITY md5       "b70e8e13211e8733ca7509b8e30d4e8e">
+<!ENTITY version   "2026.12.25c">
+<!ENTITY md5       "f228e01ff3a6042c61111c9ab570bd19">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/Lutor-pl/Custodia/main">
 <!ENTITY pluginURL "&gitURL;/custodia.plg">
 <!ENTITY plgPATH   "/boot/config/plugins/&name;">
@@ -11,6 +11,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" min="6.12.0" icon="shield" support="https://github.com/Lutor-pl/Custodia/issues">
 
 <CHANGES>
+### 2026.12.25c
+- Name und Beschreibung in der Plugin-Liste / name and description in the plugin list
+
 ### 2026.12.25b
 - Zuverlässigere Aktualisierung des Plugins / more reliable plugin updates
 
