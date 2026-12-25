@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "custodia">
 <!ENTITY author    "Lutor">
-<!ENTITY version   "2026.12.25">
-<!ENTITY md5       "291a527d12372a17d8a3d42fe55044f7">
+<!ENTITY version   "2026.12.25a">
+<!ENTITY md5       "b70e8e13211e8733ca7509b8e30d4e8e">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/Lutor-pl/Custodia/main">
 <!ENTITY pluginURL "&gitURL;/custodia.plg">
 <!ENTITY plgPATH   "/boot/config/plugins/&name;">
@@ -11,6 +11,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" min="6.12.0" icon="shield" support="https://github.com/Lutor-pl/Custodia/issues">
 
 <CHANGES>
+### 2026.12.25a
+- Oberfläche sendet Anfragen als normales Formular (behebt „Lade …“ auf Unraid 7) / UI requests sent as regular form data (fixes endless loading on Unraid 7)
+
 ### 2026.12.25
 - Erste Version: Sicherungs-Aufträge per rsync (lokal und SSH) mit ZFS-Snapshots, Selbstsicherung, OPNsense- und AdGuard-Sicherung, Scrub, Meldungen (Unraid / Telegram), Abschalten mit Dashboard-Kachel, BIOS-Wecker / Wake-on-LAN, Wiederherstellen, Herunterfahren-Schutz, Export/Import der Einstellungen.
 - First release: rsync backup jobs (local and SSH) with ZFS snapshots, self-backup, OPNsense and AdGuard backup, scrub, notifications (Unraid / Telegram), shutdown with dashboard tile, BIOS wake / Wake-on-LAN, restore, shutdown guard, settings export/import.

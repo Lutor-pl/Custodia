@@ -51,8 +51,8 @@ function custodiaShow(s){
   document.getElementById('custodia-min').style.opacity=s.always?'.4':'1';
 }
 function custodiaDo(d,v){
-  var fd=new FormData(); fd.append('action','dash'); fd.append('do',d); fd.append('v',v||''); fd.append('csrf_token',(typeof csrf_token!=='undefined'&&csrf_token)||'');
-  fetch('/plugins/custodia/include/api.php',{method:'POST',body:fd,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){custodiaShow({always:r.stay_always,once:r.stay_once});});
+  var b=new URLSearchParams({action:'dash',do:d,v:v||'',csrf_token:(typeof csrf_token!=='undefined'&&csrf_token)||''});
+  fetch('/plugins/custodia/include/api.php',{method:'POST',body:b,credentials:'same-origin'}).then(function(r){return r.json();}).then(function(r){custodiaShow({always:r.stay_always,once:r.stay_once});});
 }
 (function(){ var go=function(){custodiaShow(<?=$cuInit?>);}; if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',go); else go(); })();
 </script>

@@ -26,9 +26,10 @@
   /* eigene Schnittstelle ohne Unraid-Bausteine (nur das csrf-Token von Unraid wird gebraucht) */
   const token = () => (typeof window.csrf_token === 'string' && window.csrf_token) || ((document.querySelector('input[name=csrf_token]') || {}).value) || '';
   async function api(action, data) {
-    const fd = new FormData(); fd.append('action', action); fd.append('csrf_token', token());
-    for (const [k, v] of Object.entries(data || {})) fd.append(k, v == null ? '' : v);
-    try { const r = await fetch(API, { method: 'POST', body: fd, credentials: 'same-origin' }); return await r.json(); }
+    /* als normales Formular senden (Unraid nimmt kein multipart/form-data an diese Adresse an) */
+    const body = new URLSearchParams({ action, csrf_token: token() });
+    for (const [k, v] of Object.entries(data || {})) body.append(k, v == null ? '' : String(v));
+    try { const r = await fetch(API, { method: 'POST', body, credentials: 'same-origin', signal: AbortSignal.timeout(120000) }); return await r.json(); }
     catch (e) { return { ok: false, msg: 'Keine Antwort vom Server' }; }
   }
   let tt;
