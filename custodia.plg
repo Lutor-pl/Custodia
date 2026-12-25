@@ -2,8 +2,8 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "custodia">
 <!ENTITY author    "Lutor">
-<!ENTITY version   "2026.12.25g">
-<!ENTITY md5       "82dde306fa1ee37545f62192b655b2fc">
+<!ENTITY version   "2026.12.25h">
+<!ENTITY md5       "cf6491bf3ca889e9aca418ad45d3e93b">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/Lutor-pl/Custodia/main">
 <!ENTITY pluginURL "&gitURL;/custodia.plg">
 <!ENTITY plgPATH   "/boot/config/plugins/&name;">
@@ -11,6 +11,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" min="6.12.0" icon="shield" launch="Utilities/Custodia" support="https://github.com/Lutor-pl/Custodia/issues">
 
 <CHANGES>
+### 2026.12.25h
+- Kachel: Wurde das Abschalten mit „Diesmal anlassen“ aufgeschoben, startet „Doch abschalten“ bzw. „Wieder automatisch abschalten“ das Warten auf Ruhe neu / tile resumes a postponed shutdown
+
 ### 2026.12.25g
 - Herunterfahren-Schutz schreibt ein kurzes Protokoll auf den Stick (nach dem Start unter „Erkannte Controller“ sichtbar) / shutdown guard keeps a short log on flash
 

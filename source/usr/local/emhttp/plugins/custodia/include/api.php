@@ -178,7 +178,14 @@ switch ($a) {
     if ($d === 'auto') { $c['stay_always'] = false; @unlink(CU_RUN . '/stay-once'); }
     if ($d === 'minutes') $c['idle_min'] = max(1, min(240, intval($_POST['v'] ?? 5)));
     cu_save_cfg($c);
-    out(['ok' => true, 'stay_always' => $c['stay_always'], 'stay_once' => cu_stay_once(), 'idle_min' => $c['idle_min']]);
+    /* War das Abschalten aufgeschoben und steht jetzt wieder auf Abschalten: Warten auf Ruhe neu starten */
+    $resumed = false;
+    if (in_array($d, ['off', 'auto'], true) && $c['shutdown'] && !$c['stay_always'] && !cu_stay_once()
+        && is_file(CU_RUN . '/shutdown-pending') && !is_file(CU_RUN . '/running')
+        && !(is_file(CU_RUN . '/shutdown-waiting') && time() - filemtime(CU_RUN . '/shutdown-waiting') < 120)) {
+      bg('/usr/bin/php ' . CU_PLUGIN . '/scripts/custodia.php shutdown-check'); $resumed = true;
+    }
+    out(['ok' => true, 'stay_always' => $c['stay_always'], 'stay_once' => cu_stay_once(), 'idle_min' => $c['idle_min'], 'resumed' => $resumed]);
 
   case 'wake':
     $x = cu_find(cu_cfg()['conns'], $_POST['id'] ?? '');

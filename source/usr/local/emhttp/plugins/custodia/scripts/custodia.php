@@ -203,12 +203,20 @@ function cu_scrub_wait(array $c): string {
 
 /* ---------- Abschalten ---------- */
 function cu_shutdown(array $c): void {
-  if (!$c['shutdown'] || $c['stay_always'] || cu_stay_once()) { cu_log('Abschalten übersprungen (Server bleibt an)'); return; }
+  /* „pending“ = Abschalten war fällig, wurde aber per Kachel aufgeschoben; stellt man dort wieder auf Abschalten, geht es weiter */
+  $pend = CU_RUN . '/shutdown-pending'; $wait = CU_RUN . '/shutdown-waiting'; @mkdir(CU_RUN, 0700, true);
+  if (!$c['shutdown']) { @unlink($pend); cu_log('Abschalten ist aus'); return; }
+  if ($c['stay_always'] || cu_stay_once()) { touch($pend); cu_log('Abschalten übersprungen (Server bleibt an)'); return; }
+  if (is_file($wait) && time() - filemtime($wait) < 120) { cu_log('Warten auf Ruhe läuft schon'); return; }
+  @unlink($pend); touch($wait);
+  register_shutdown_function(fn() => @unlink(CU_RUN . '/shutdown-waiting'));
   $min = max(1, intval($c['idle_min'])); $quiet = 0; $told = false;
   cu_log("Warte auf $min Minuten Ruhe, dann Abschalten");
   while ($quiet < $min * 2) {
     $c = cu_cfg();
-    if (!$c['shutdown'] || $c['stay_always'] || cu_stay_once()) { cu_log('Abschalten abgebrochen (Server bleibt an)'); return; }
+    touch($wait);
+    if (!$c['shutdown']) { cu_log('Abschalten abgebrochen (Abschalten ausgeschaltet)'); return; }
+    if ($c['stay_always'] || cu_stay_once()) { touch($pend); cu_log('Abschalten abgebrochen (Server bleibt an)'); return; }
     $act = cu_activity($c);
     if ($act) { $quiet = 0; if (!$told) { cu_notify('Wartet mit dem Abschalten', "Du bist aktiv: $act. Abschalten $min Minuten nach der letzten Aktivität."); $told = true; } }
     else $quiet++;
