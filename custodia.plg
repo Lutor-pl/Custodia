@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
 <!ENTITY name      "custodia">
 <!ENTITY author    "Lutor">
-<!ENTITY version   "2026.12.25a">
+<!ENTITY version   "2026.12.25b">
 <!ENTITY md5       "b70e8e13211e8733ca7509b8e30d4e8e">
 <!ENTITY gitURL    "https://raw.githubusercontent.com/Lutor-pl/Custodia/main">
 <!ENTITY pluginURL "&gitURL;/custodia.plg">
@@ -11,6 +11,9 @@
 <PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" min="6.12.0" icon="shield" support="https://github.com/Lutor-pl/Custodia/issues">
 
 <CHANGES>
+### 2026.12.25b
+- Zuverlässigere Aktualisierung des Plugins / more reliable plugin updates
+
 ### 2026.12.25a
 - Oberfläche sendet Anfragen als normales Formular (behebt „Lade …“ auf Unraid 7) / UI requests sent as regular form data (fixes endless loading on Unraid 7)
 
@@ -20,7 +23,7 @@
 </CHANGES>
 
 <!-- Paket herunterladen und installieren -->
-<FILE Name="&plgPATH;/&name;-&version;-x86_64-1.txz" Run="upgradepkg --install-new">
+<FILE Name="&plgPATH;/&name;-&version;-x86_64-1.txz">
 <URL>&gitURL;/archive/&name;-&version;-x86_64-1.txz</URL>
 <MD5>&md5;</MD5>
 </FILE>
@@ -28,6 +31,9 @@
 <!-- Nach der Installation -->
 <FILE Run="/bin/bash">
 <INLINE>
+# Paket installieren: ältere Custodia-Pakete sauber entfernen, dann das neue einspielen
+for P in /var/lib/pkgtools/packages/&name;-* /var/log/packages/&name;-*; do [ -e "$P" ] &amp;&amp; removepkg "$(basename "$P")" >/dev/null 2>&amp;1; done
+installpkg &plgPATH;/&name;-&version;-x86_64-1.txz >/dev/null
 mkdir -p &plgPATH;/ssh
 chmod 700 &plgPATH;/ssh
 # alte Paketversionen entfernen
@@ -45,7 +51,7 @@ echo ""
 <!-- Entfernen: Einstellungen auf dem Boot-Laufwerk bleiben erhalten -->
 <FILE Run="/bin/bash" Method="remove">
 <INLINE>
-removepkg &name;-&version;-x86_64-1 >/dev/null 2>&amp;1
+for P in /var/lib/pkgtools/packages/&name;-* /var/log/packages/&name;-*; do [ -e "$P" ] &amp;&amp; removepkg "$(basename "$P")" >/dev/null 2>&amp;1; done
 rm -rf /usr/local/emhttp/plugins/&name; /etc/custodia /tmp/custodia
 rm -f &plgPATH;/&name;.cron &plgPATH;/&name;-*.txz
 /usr/local/sbin/update_cron >/dev/null 2>&amp;1
