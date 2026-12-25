@@ -1,0 +1,7 @@
+#!/bin/bash
+# Custodia – Array gestartet: im Modus „Beim Start abarbeiten“ alle Aufgaben ausführen
+CFG=/boot/config/plugins/custodia/custodia.json
+[ -f "$CFG" ] || exit 0
+MODE=$(php -r 'echo json_decode(file_get_contents("'"$CFG"'"),true)["mode"] ?? "";')
+[ "$MODE" = "start" ] || exit 0
+nohup /usr/bin/php /usr/local/emhttp/plugins/custodia/scripts/custodia.php run-all --boot >/dev/null 2>&1 &

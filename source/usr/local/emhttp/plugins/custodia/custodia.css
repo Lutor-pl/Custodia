@@ -1,0 +1,49 @@
+/* Custodia – Aussehen der Einstellungsseite. Entwickler: Lutor (github.com/Lutor-pl) © 2026 Lutor */
+#cu{--or:#ff8a3d;--ok:#3fb67f;--bad:#e5484d;--line:rgba(128,128,128,.28);--mut:rgba(128,128,128,1);max-width:1100px}
+#cu *{box-sizing:border-box}
+#cu .cu-top{display:flex;align-items:center;gap:10px;margin:4px 0 10px;color:var(--mut)}
+#cu .cu-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--ok)}
+#cu .cu-dot.run{background:var(--or);animation:cupulse 1s infinite alternate}
+@keyframes cupulse{to{opacity:.3}}
+#cu .cu-tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--line);margin-bottom:6px}
+#cu .cu-tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:10px 14px;margin:0;color:inherit;opacity:.7;font-size:1.05em;cursor:pointer;min-width:0}
+#cu .cu-tabs button[aria-selected=true]{opacity:1;border-color:var(--or);font-weight:600}
+#cu .cu-pane{padding:6px 2px 10px}
+#cu h2{font-size:1.4em;margin:12px 0 4px}
+#cu .cu-intro{color:var(--mut);margin:0 0 14px}
+#cu .cu-row{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr);gap:6px 20px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+#cu .cu-row>.cu-lb{font-weight:600}
+#cu .cu-hint{grid-column:2;color:var(--mut);font-size:.92em;margin-top:-2px}
+@media(max-width:700px){#cu .cu-row{grid-template-columns:1fr}#cu .cu-hint{grid-column:1}}
+#cu input[type=text],#cu input[type=number],#cu input[type=password],#cu select,#cu textarea{width:100%;max-width:440px;margin:0}
+#cu input[type=number]{max-width:110px}
+#cu .cu-seg{display:flex;flex-wrap:wrap;gap:6px}
+#cu .cu-seg button,#cu .cu-b{margin:0;min-width:0;padding:7px 14px;border-radius:18px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer;font-size:.95em}
+#cu .cu-seg button[aria-pressed=true]{border-color:var(--or);background:rgba(255,138,61,.18);font-weight:600}
+#cu .cu-b.cu-p{background:var(--or);border-color:var(--or);color:#111;font-weight:600}
+#cu .cu-b.cu-s{padding:4px 11px;font-size:.9em}
+#cu .cu-b[disabled]{opacity:.5;cursor:default}
+#cu .cu-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#cu .cu-card{border:1px solid var(--line);border-radius:12px;margin:0 0 10px}
+#cu .cu-card>.cu-hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 14px;cursor:pointer}
+#cu .cu-card>.cu-hd .cu-sub{color:var(--mut);font-size:.92em;overflow-wrap:anywhere}
+#cu .cu-card>.cu-hd .cu-r{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#cu .cu-card>.cu-bd{padding:0 14px 12px}
+#cu .cu-pill{font-size:.85em;padding:2px 9px;border-radius:10px;background:rgba(63,182,127,.18);color:var(--ok)}
+#cu .cu-pill.e{background:rgba(229,72,77,.18);color:var(--bad)}
+#cu .cu-pill.n{background:rgba(128,128,128,.18);color:var(--mut)}
+#cu .cu-key{font-family:monospace;font-size:.9em;border:1px solid var(--line);border-radius:8px;padding:8px 10px;overflow-wrap:anywhere;max-width:680px}
+#cu .cu-info{border:1px solid rgba(255,138,61,.45);background:rgba(255,138,61,.08);border-radius:10px;padding:10px 12px;margin:4px 0 12px}
+#cu .cu-log{font-family:monospace;font-size:.88em;border:1px solid var(--line);border-radius:10px;padding:10px 12px;max-height:520px;overflow:auto;white-space:pre-wrap}
+#cu .cu-log .ok{color:var(--ok)}#cu .cu-log .error{color:var(--bad)}#cu .cu-log .warn{color:var(--or)}
+#cu .cu-ort{display:flex;flex-wrap:wrap;gap:8px;max-width:640px}
+#cu .cu-ort select{max-width:200px}#cu .cu-ort input{flex:1 1 220px;max-width:none}
+#cu .cu-save{position:sticky;bottom:0;padding:12px 0;display:flex;gap:12px;align-items:center;background:inherit}
+#cu .cu-files{display:grid;gap:4px;margin:6px 0}
+#cu .cu-files div{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#cu-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1c2128;color:#fff;border-radius:10px;padding:10px 16px;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.4);max-width:90vw}
+.cu-sw{position:relative;display:inline-block;width:46px;height:26px;vertical-align:middle}
+.cu-sw input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer;width:100%;height:100%}
+.cu-sw span{position:absolute;inset:0;border-radius:13px;background:rgba(128,128,128,.45);transition:.2s;pointer-events:none}
+.cu-sw span:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s}
+.cu-sw input:checked+span{background:#ff8a3d}.cu-sw input:checked+span:after{left:23px}

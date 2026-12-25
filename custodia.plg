@@ -1,0 +1,53 @@
+<?xml version='1.0' standalone='yes'?>
+<!DOCTYPE PLUGIN [
+<!ENTITY name      "custodia">
+<!ENTITY author    "Lutor">
+<!ENTITY version   "2026.12.25">
+<!ENTITY md5       "291a527d12372a17d8a3d42fe55044f7">
+<!ENTITY gitURL    "https://raw.githubusercontent.com/Lutor-pl/Custodia/main">
+<!ENTITY pluginURL "&gitURL;/custodia.plg">
+<!ENTITY plgPATH   "/boot/config/plugins/&name;">
+]>
+<PLUGIN name="&name;" author="&author;" version="&version;" pluginURL="&pluginURL;" min="6.12.0" icon="shield" support="https://github.com/Lutor-pl/Custodia/issues">
+
+<CHANGES>
+### 2026.12.25
+- Erste Version: Sicherungs-Aufträge per rsync (lokal und SSH) mit ZFS-Snapshots, Selbstsicherung, OPNsense- und AdGuard-Sicherung, Scrub, Meldungen (Unraid / Telegram), Abschalten mit Dashboard-Kachel, BIOS-Wecker / Wake-on-LAN, Wiederherstellen, Herunterfahren-Schutz, Export/Import der Einstellungen.
+- First release: rsync backup jobs (local and SSH) with ZFS snapshots, self-backup, OPNsense and AdGuard backup, scrub, notifications (Unraid / Telegram), shutdown with dashboard tile, BIOS wake / Wake-on-LAN, restore, shutdown guard, settings export/import.
+</CHANGES>
+
+<!-- Paket herunterladen und installieren -->
+<FILE Name="&plgPATH;/&name;-&version;-x86_64-1.txz" Run="upgradepkg --install-new">
+<URL>&gitURL;/archive/&name;-&version;-x86_64-1.txz</URL>
+<MD5>&md5;</MD5>
+</FILE>
+
+<!-- Nach der Installation -->
+<FILE Run="/bin/bash">
+<INLINE>
+mkdir -p &plgPATH;/ssh
+chmod 700 &plgPATH;/ssh
+# alte Paketversionen entfernen
+find &plgPATH; -maxdepth 1 -name '&name;-*.txz' ! -name '&name;-&version;-x86_64-1.txz' -delete
+# Zeitplan aus den gespeicherten Einstellungen erzeugen
+if [ -f &plgPATH;/&name;.json ]; then
+  php -r 'require "/usr/local/emhttp/plugins/custodia/include/lib.php"; cu_write_cron(cu_cfg());'
+fi
+echo ""
+echo "Custodia &version; ist installiert – Einstellungen unter Werkzeuge › Custodia."
+echo ""
+</INLINE>
+</FILE>
+
+<!-- Entfernen: Einstellungen auf dem Boot-Laufwerk bleiben erhalten -->
+<FILE Run="/bin/bash" Method="remove">
+<INLINE>
+removepkg &name;-&version;-x86_64-1 >/dev/null 2>&amp;1
+rm -rf /usr/local/emhttp/plugins/&name; /etc/custodia /tmp/custodia
+rm -f &plgPATH;/&name;.cron &plgPATH;/&name;-*.txz
+/usr/local/sbin/update_cron >/dev/null 2>&amp;1
+echo "Custodia entfernt. Die Einstellungen liegen weiter unter &plgPATH; (zum Löschen den Ordner entfernen)."
+</INLINE>
+</FILE>
+
+</PLUGIN>

@@ -1,0 +1,21 @@
+Menu="Utilities"
+Title="Custodia"
+Icon="custodia.png"
+Tag="shield"
+---
+<?php
+/*
+ * Custodia – Einstellungsseite
+ * Entwickler: Lutor (github.com/Lutor-pl)
+ * © 2026 Lutor
+ */
+?>
+<link rel="stylesheet" href="/plugins/custodia/custodia.css?v=1">
+<div id="cu">
+  <div class="cu-top"><span id="cu-status">Lade …</span></div>
+  <div class="cu-tabs" role="tablist" id="cu-tabs"></div>
+  <div id="cu-pane" class="cu-pane"></div>
+  <div class="cu-save"><button class="cu-b cu-p" id="cu-save">Übernehmen</button><span id="cu-dirty"></span></div>
+</div>
+<div id="cu-toast" hidden></div>
+<script src="/plugins/custodia/custodia.js?v=1"></script>
